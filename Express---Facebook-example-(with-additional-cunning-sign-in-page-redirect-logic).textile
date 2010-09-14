@@ -1,0 +1,32 @@
+bc. var fbId= "";
+var fbSecret= "";
+var fbCallbackAddress= ""
+var express= require('express');
+var connect= require('connect');
+var auth= require('connect-auth')
+var app = express.createServer();
+app.configure(function(){
+  app.use(connect.cookieDecoder());
+  app.use(connect.session());
+  app.use(auth( [
+    auth.Facebook({appId : fbId, appSecret: fbSecret, scope: "email", callback: fbCallbackAddress})
+  ]) );
+});
+// Method to handle a sign-in with a specified method type, and a url to go back to ...
+app.get('/signin', function(req,res) {
+  req.authenticate([req.param('method')], function(error, authenticated) { 
+    // You might be able to get away with the referrer here... 
+    res.redirect(req.param('redirectUrl'))
+   });
+});
+// Route for some arbirtrary page, that contains a sign-in link
+app.get('/somepage', function(req, res){
+  var sign_in_link= "/signin?method=facebook&redirectUrl=" + escape(req.url);
+  if( req.isAuthenticated() ) {
+    res.send('<html><body><h1>Signed in with Facebook</h1></body></html>')
+  }
+  else {
+    res.send('<html><body><a href="'+ sign_in_link + '">Sign in with Facebook</a></body></html>')
+  }
+});
+app.listen(80);
