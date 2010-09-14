@@ -1,0 +1,23 @@
+var twitterConsumerKey= '';
+var twitterConsumerSecret= '';
+
+var express= require('express');
+var connect= require('connect');
+var auth= require('connect-auth')
+
+var app = express.createServer();
+app.configure(function(){
+  app.use(connect.cookieDecoder());
+  app.use(connect.session());
+  app.use(auth( [
+   auth.Twitter({consumerKey: twitterConsumerKey, consumerSecret: twitterConsumerSecret})
+  ]) );
+});
+
+app.get('/', function(req, res){
+  req.authenticate(['twitter'], function(error, authenticated) { 
+    res.send('Hello World: ' + JSON.stringify( req.session.auth.user ) );
+  });
+});
+
+app.listen(80);
