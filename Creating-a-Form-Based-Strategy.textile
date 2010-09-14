@@ -44,12 +44,13 @@ function routes(app) {
 var server = connect.createServer(
       connect.cookieDecoder(),
       connect.session(),
+      connect.bodyDecoder(),
       auth( MyFirstFormStrategy() ),
      connect.router(routes)
 );
 server.listen(3000);
 
-Not bad, only 6 lines of code :)   If you now try and run the above file [node app.js] you will see an error :
+Not bad, only 6-7 lines of code :)   If you now try and run the above file [node app.js] you will see an error :
 
 bc. Error: Cannot find module 'myFirstFormStrategy'
 
@@ -78,6 +79,32 @@ module.exports= function(options) {
   return that;
 };  
 
+You should be able to see that our method returns an object that exposes a name property (this is the same as the property used in the 'authenticated(...)' ) and an authenticate method (that rather tediously always delegates off to 'success').  One important thing to note about the authenticate method is that the scope is changed by connect-auth to make a series of utility methods available to it, if you want to maintain some internal variables you need to use some strategy to achieve this (in the case above I've used the 'my' literal to keep these variables around in the closure).
+
 If you save this file next to your app.js and re-run it (node app.js) you should find your code runs again, but nothing stops you logging in, you'll see your awesome Helloworld once again! :)
 
-However, this isn't much use so lets make the authentication a bit more robust
+However, this isn't much use so lets make the authentication a bit more robust.
+
+h4. In Which Pooh and Piglet Go Hunting and Nearly Catch a Woozle  (Or the one where we add the forms)
+
+The first thing we need to do is to look for parameters on the request, if they're not present we'll re-direct the end user to a form to input the parameters, otherwise we'll validate them.  If they're valid, then we'll let the user in, otherwise we'll re-direct them back to the form.  Check-out our new snazzy authenticate method:
+
+bc. // myFirstFormStrategy.js
+module.exports= function(options) {
+  options= options || {};
+  var that= {};
+  var my= {}; 
+  that.name     = options.name || "someName";
+  that.authenticate= function(request, response, callback) {
+   if( request.body && request.body.user && request.body.password ) { 
+     validate_credentials( this, request, response );
+   }
+   else {
+     response.writeHead(303, { 'Location': "/auth/form_callback?redirect_url=" + escape(request.url) });
+     response.end('');
+   }  
+  }
+  return that;
+};    
+
+Hang on,  there's a redirect in there, where's that going to go?    Well no where actually, we'd best fix that : 
