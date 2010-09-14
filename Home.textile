@@ -1,1 +1,2 @@
 Welcome to the connect-auth wiki!
+[[Creating a Form Based Strategy ]]
