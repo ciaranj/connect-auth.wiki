@@ -1,0 +1,62 @@
+h1. So you want to create your own custom Form Based Strategy ?
+
+So, your Boss/Better Half/Voices in your head wanted you to write an exciting Web 2.0 application such as the following (app.js):
+
+var connect = require('connect');
+
+function routes(app) {
+  app.get('/', function(req, res, params) { 
+          res.writeHead(200, { 'Content-Type': 'text/plain' });
+          res.end('Hello World');
+  });
+}
+
+var server = connect.createServer(
+     connect.router(routes)
+);
+server.listen(3000);
+
+This app, happily serves 'Hello World' to everyone who's interested, bonus :)
+
+h2. Time waits for no man, woman or badger.
+
+Everything is going great and your sexy new HelloWorld app is much loved by the glittering hordes, when all of a sudden  a new requirement comes in;   from the voices, 'We want security!' 
+
+What're you going to do?   If you want to use one of the existing security strategies then thats great, and you can just plug it in, but lets say, the voices are particularly specific and say 'We want a form that the user logs into with their username and password, that gets checked in the database', what're you going to do ?
+
+Well, let me help you.  Lets create a sample custom authentication strategy that provides this level of functionality, 'MyFirstFormStrategy' :)  As with all frameworks there are a variety of approaches to this problem, so for this example we're going to go with the one that is simplest for the consumer of the strategy.  
+
+h3.  The changes required to the existing app.
+
+We simply need to pull in, configure and use the new authentication strategy (as well as the auth middleware, and its dependency on session middleware) (app.js):
+
+var connect = require('connect');
+var auth= require('connect-auth');
+var MyFirstFormStrategy= require('myFirstFormStrategy');
+
+function routes(app) {
+  app.get('/', function(req, res, params) {
+        req.authenticate(['someName'], function(error, authenticated) {
+          res.writeHead(200, { 'Content-Type': 'text/plain' });
+          res.end('Hello World');
+        });
+  });
+}
+
+var server = connect.createServer(
+      connect.session(),
+      auth( MyFirstFormStrategy() ),
+     connect.router(routes)
+);
+server.listen(3000);
+
+Not bad, only 5 lines of code :)   If you now try and run the above file [node app.js] you will see an error :
+
+Error: Cannot find module 'myFirstFormStrategy'
+
+h4. In which we build our first form strategy
+
+We will now write a strategy (myFirstFormStrategy.js) that is capable of both serving a web-page to allow users to log-in, authenticating the users and re-directing those users back to whence they came from. (In reality one would probably do the page serving from within their own application, but this approach allows me to demonstrate a facet of the authentication strategy that becomes important when dealing with non-local authentication strategies, that is custom routes.
+
+A strategy file consists of a single exported method that returns an object literal that exposes 2 mandatory, and 1 optional property:
+ * 
