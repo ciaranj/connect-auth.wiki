@@ -1,2 +1,2 @@
 Welcome to the connect-auth wiki!
-[[Creating a Form Based Strategy]]
+Creating a Custom Form Based Strategy:"http://wiki.github.com/ciaranj/connect-auth/creating-a-form-based-strategy"
