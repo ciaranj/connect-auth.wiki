@@ -1,7 +1,8 @@
 h1. So you want to create your own custom Form Based Strategy ?
 
-So, your Boss/Better Half/Voices in your head wanted you to write an exciting Web 2.0 application such as the following (app.js):
+So, your Boss/Better Half/Voices in your head wanted you to write an exciting Web 2.0 application such as the following:
 
+// app.js
 var connect = require('connect');
 
 function routes(app) {
@@ -28,11 +29,12 @@ Well, let me help you.  Lets create a sample custom authentication strategy that
 
 h3.  The changes required to the existing app.
 
-We simply need to pull in, configure and use the new authentication strategy (as well as the auth middleware, and its dependency on session middleware) (app.js):
+We simply need to pull in, configure and use the new authentication strategy (as well as the auth middleware, and its dependency on session middleware):
 
+// app.js
 var connect = require('connect');
 var auth= require('connect-auth');
-var MyFirstFormStrategy= require('myFirstFormStrategy');
+var MyFirstFormStrategy= require('./myFirstFormStrategy');
 
 function routes(app) {
   app.get('/', function(req, res, params) {
@@ -44,13 +46,14 @@ function routes(app) {
 }
 
 var server = connect.createServer(
+      connect.cookieDecoder(),
       connect.session(),
       auth( MyFirstFormStrategy() ),
      connect.router(routes)
 );
 server.listen(3000);
 
-Not bad, only 5 lines of code :)   If you now try and run the above file [node app.js] you will see an error :
+Not bad, only 6 lines of code :)   If you now try and run the above file [node app.js] you will see an error :
 
 Error: Cannot find module 'myFirstFormStrategy'
 
@@ -58,5 +61,29 @@ h4. In which we build our first form strategy
 
 We will now write a strategy (myFirstFormStrategy.js) that is capable of both serving a web-page to allow users to log-in, authenticating the users and re-directing those users back to whence they came from. (In reality one would probably do the page serving from within their own application, but this approach allows me to demonstrate a facet of the authentication strategy that becomes important when dealing with non-local authentication strategies, that is custom routes.
 
-A strategy file consists of a single exported method that returns an object literal that exposes 2 mandatory, and 1 optional property:
- * 
+A strategy file consists of a single exported method that returns an object literal that exposes 2 mandatory and  optional properties:
+
+ * authenticate(req, res, callback)  [Mandatory function]
+ * name [Mandatory property]
+ * isValid() [ Optional function, return false to ignore this strategy] (This function is under-review, should take a callback and a request)
+* setupRoutes(server) [Optional function, accepts a connect server, to configure a router against]
+
+How you achieve inheritance within your strategies is up to you, but we shall start with a very simple case where our javascript file returns an object that expresses the minimum possible configuration that will always succeed:
+
+
+// myFirstFormStrategy.js
+module.exports= function(options) {
+  options= options || {};
+  var that= {};
+  var my= {}; 
+
+  that.name     = options.name || "someName";
+  that.authenticate= function(request, response, callback) {
+    this.success( {id:'1', name:'someUser'}, callback );
+  }
+  return that;
+};  
+
+If you save this file next to your app.js and re-run it (node app.js) you should find your code runs again, but nothing stops you logging in, you'll see your awesome Helloworld once again! :)
+
+However, this isn't much use so lets make the authentication a bit more robust
