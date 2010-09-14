@@ -108,3 +108,51 @@ module.exports= function(options) {
 };    
 
 Hang on,  there's a redirect in there, where's that going to go?    Well no where actually, we'd best fix that : 
+
+bc. // myFirstFormStrategy.js
+var connect= require('connect');
+var url= require('url');
+module.exports= function(options) {
+  options= options || {};
+  var that= {};
+  var my= {}; 
+  that.name     = options.name || "someName";
+  that.authenticate= function(request, response, callback) {
+   if( request.body && request.body.user && request.body.password ) { 
+     validate_credentials( this, request, response );
+   }
+   else {
+     var parsedUrl= url.parse(request.url, true);
+     var redirectUrl= "";
+     if( parsedUrl.query && parsedUrl.query.redirect_url ) {
+       redirectUrl= "?redirect_url="+ parsedUrl.query.redirect_url;
+     } else {
+       redirectUrl= escape(request.url);
+     }
+     response.writeHead(303, { 'Location': "/auth/form_callback?redirect_url=" + redirectUrl });
+     response.end('');
+   }  
+  }
+  that.setupRoutes= function(server) {
+    server.use('/', connect.router(function routes(app){
+      app.get('/auth/form_callback', function(request, response){
+        response.writeHead(200, {'Content-Type': 'text/html'}) 
+        var parsedUrl= url.parse(request.url, true);
+        var redirectUrl= "";
+        if( parsedUrl.query && parsedUrl.query.redirect_url ) {
+          redirectUrl= "?redirect_url="+ parsedUrl.query.redirect_url;
+        }
+        response.end("<html><body><form action='/auth/form_callback'"+ redirectUrl+ " method-'post'> \n\
+                 <label for='user'>Name</label><input type='text' id='user'/><br/> \n\
+                 <label for='password'>Password</label><input type='password' id='password'/> \n\
+                 <input type='submit'/> \n\
+                 </form></body</html>");
+      });
+    }));
+  };
+  return that;
+};   
+
+Ok, I accept that that was quite a jump.  But really all we're doing is returning a HTML (un-styled) form and doing some shennanigans with passing around redirect urls as request parameters to ease the end-user's experience :)
+
+If you once again fire up your application and go to the original location.... Voila! A form appears. but sadly when you submit it nothing happens :( 
