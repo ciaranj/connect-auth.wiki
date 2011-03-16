@@ -2,11 +2,11 @@ bc. var twitterConsumerKey= '';
 var twitterConsumerSecret= '';
 var express= require('express');
 var connect= require('connect');
-var auth= require('connect-auth')
+var auth= require('connect-auth');
 var app = express.createServer();
 app.configure(function(){
-  app.use(connect.cookieDecoder());
-  app.use(connect.session());
+  app.use(connect.cookieParser());
+  app.use(connect.session({ secret: 'foobar' }));
   app.use(auth( [
    auth.Twitter({consumerKey: twitterConsumerKey, consumerSecret: twitterConsumerSecret})
   ]) );
