@@ -1,13 +1,13 @@
 bc. var fbId= "";
 var fbSecret= "";
-var fbCallbackAddress= ""
+var fbCallbackAddress= "";
+var cookieSecret = "";
 var express= require('express');
-var connect= require('connect');
 var auth= require('connect-auth')
 var app = express.createServer();
 app.configure(function(){
-  app.use(connect.cookieDecoder());
-  app.use(connect.session());
+  app.use(express.cookieParser());
+  app.use(express.session({secret: cookieSecret}));
   app.use(auth( [
     auth.Facebook({appId : fbId, appSecret: fbSecret, scope: "email", callback: fbCallbackAddress})
   ]) );
