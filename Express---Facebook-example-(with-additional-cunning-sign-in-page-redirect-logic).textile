@@ -1,10 +1,13 @@
-bc. var fbId= "";          // provided by facebook          
+```javascript
+var fbId= "";              // provided by facebook          
 var fbSecret= "";          // provided by facebook
 var fbCallbackAddress= ""; // this could point to your /signin page
 var cookieSecret = "";     // enter a random hash for security
+
 var express= require('express');
 var auth= require('connect-auth')
 var app = express.createServer();
+
 app.configure(function(){
   app.use(express.cookieParser());
   app.use(express.session({secret: cookieSecret}));
@@ -12,6 +15,7 @@ app.configure(function(){
     auth.Facebook({appId : fbId, appSecret: fbSecret, scope: "email", callback: fbCallbackAddress})
   ]) );
 });
+
 // Method to handle a sign-in with a specified method type, and a url to go back to ...
 app.get('/signin', function(req,res) {
   req.authenticate([req.param('method')], function(error, authenticated) { 
@@ -23,6 +27,7 @@ app.get('/signin', function(req,res) {
     }
    });
 });
+
 // Route for some arbirtrary page, that contains a sign-in link
 app.get('/somepage', function(req, res){
   var sign_in_link= "/signin?method=facebook&redirectUrl=" + escape(req.url);
@@ -34,3 +39,4 @@ app.get('/somepage', function(req, res){
   }
 });
 app.listen(80);
+```
