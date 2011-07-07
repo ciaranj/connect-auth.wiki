@@ -107,3 +107,4 @@ In reality you would not specify all this code in the same module/file, but I ha
 	server.listen(80);
 
 Ps.  I recommend using expressjs.com for writing sites, as the integration of whether you apply your middleware or not, can be *much* neater. (ExpressJs sits on top of connect so the connect-auth 'middleware' is fully compatible)
+Pps. The facebook 'failed authentication' use-case above will only work with connect-auth versions above 0.3 (or builds containing commit 72945619b1f6b5a047248f6d41315d996c053e02 ) 
