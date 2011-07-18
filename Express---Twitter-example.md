@@ -22,20 +22,15 @@
     });
     
     function protect(req, res, next) {
-      if( req.isAuthenticated() ) {
-        next();
-      } else {
+      if( req.isAuthenticated() ) next();
+      else {
         req.authenticate(["twitter"], function(error, authenticated) {
           if( error ) next(new Error("Problem authenticating"));
           else {
-            if( authenticated === true) {
-              next();
-            }
-            else if( authenticated === false ) {
-              next(new Error("Access Denied!"));
-            }
+            if( authenticated === true)next();
+            else if( authenticated === false ) next(new Error("Access Denied!"));
             else {
-             // Abort processing, browser interaction was required (and has happened/is happening)
+              // Abort processing, browser interaction was required (and has happened/is happening)
             }
           }
         })
