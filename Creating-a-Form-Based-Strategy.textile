@@ -42,9 +42,9 @@ function routes(app) {
   });
 }
 var server = connect.createServer(
-      connect.cookieDecoder(),
-      connect.session(),
-      connect.bodyDecoder(),
+      connect.cookieParser(),
+      connect.session({secret: "supertopsecret"}),
+      connect.bodyParser(),
       auth( MyFirstFormStrategy() ),
      connect.router(routes)
 );
