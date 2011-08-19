@@ -24,7 +24,7 @@
     function protect(req, res, next) {
       if( req.isAuthenticated() ) next();
       else {
-        req.authenticate(["twitter"], function(error, authenticated) {
+        req.authenticate(function(error, authenticated) {
           if( error ) next(new Error("Problem authenticating"));
           else {
             if( authenticated === true)next();
