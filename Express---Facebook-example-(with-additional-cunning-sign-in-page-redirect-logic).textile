@@ -1,41 +1,41 @@
 ```javascript
-var fbId= "";              // provided by facebook          
-var fbSecret= "";          // provided by facebook
-var fbCallbackAddress= ""; // this could point to your /signin page
-var cookieSecret = "";     // enter a random hash for security
+var fbId= &quot;&quot;;              // provided by facebook          
+var fbSecret= &quot;&quot;;          // provided by facebook
+var fbCallbackAddress= &quot;&quot;; // this could point to your /signin?method=facebook page
+var cookieSecret = &quot;&quot;;     // enter a random hash for security
 
-var express= require('express');
-var auth= require('connect-auth')
+var express= require(&#39;express&#39;);
+var auth= require(&#39;connect-auth&#39;)
 var app = express.createServer();
 
 app.configure(function(){
   app.use(express.cookieParser());
   app.use(express.session({secret: cookieSecret}));
   app.use(auth( [
-    auth.Facebook({appId : fbId, appSecret: fbSecret, scope: "email", callback: fbCallbackAddress})
+    auth.Facebook({appId : fbId, appSecret: fbSecret, scope: &quot;email&quot;, callback: fbCallbackAddress})
   ]) );
 });
 
 // Method to handle a sign-in with a specified method type, and a url to go back to ...
-app.get('/signin', function(req,res) {
-  req.authenticate([req.param('method')], function(error, authenticated) { 
+app.get(&#39;/signin&#39;, function(req,res) {
+  req.authenticate([req.param(&#39;method&#39;)], function(error, authenticated) { 
     if(authenticated ) {
-      res.end("<html><h1>Hello Facebook user:" + JSON.stringify( req.getAuthDetails() ) + ".</h1></html>")
+      res.end(&quot;&lt;html&gt;&lt;h1&gt;Hello Facebook user:&quot; + JSON.stringify( req.getAuthDetails() ) + &quot;.&lt;/h1&gt;&lt;/html&gt;&quot;)
     }
     else {
-      res.end("<html><h1>Facebook authentication failed :( </h1></html>")
+      res.end(&quot;&lt;html&gt;&lt;h1&gt;Facebook authentication failed :( &lt;/h1&gt;&lt;/html&gt;&quot;)
     }
    });
 });
 
 // Route for some arbirtrary page, that contains a sign-in link
-app.get('/somepage', function(req, res){
-  var sign_in_link= "/signin?method=facebook&redirectUrl=" + escape(req.url);
+app.get(&#39;/somepage&#39;, function(req, res){
+  var sign_in_link= &quot;/signin?method=facebook&amp;redirectUrl=&quot; + escape(req.url);
   if( req.isAuthenticated() ) {
-    res.end('<html><body><h1>Signed in with Facebook</h1></body></html>')
+    res.end(&#39;&lt;html&gt;&lt;body&gt;&lt;h1&gt;Signed in with Facebook&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;&#39;)
   }
   else {
-    res.end('<html><body><a href="'+ sign_in_link + '">Sign in with Facebook</a></body></html>')
+    res.end(&#39;&lt;html&gt;&lt;body&gt;&lt;a href=&quot;&#39;+ sign_in_link + &#39;&quot;&gt;Sign in with Facebook&lt;/a&gt;&lt;/body&gt;&lt;/html&gt;&#39;)
   }
 });
 app.listen(80);
