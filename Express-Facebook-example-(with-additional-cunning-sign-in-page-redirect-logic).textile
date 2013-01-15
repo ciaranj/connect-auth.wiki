@@ -11,9 +11,9 @@ var app     = express.express();
 app.configure(function () {
   app.use(express.cookieParser());
   app.use(express.session({ secret: cookieSecret }));
-  app.use(auth( [
+  app.use(auth([
     auth.Facebook({ appId: fbId, appSecret: fbSecret, scope: "email", callback: fbCallbackAddress })
-  ]) );
+  ]));
 });
 
 // Method to handle a sign-in with a specified method type, and a url to go back to ...
