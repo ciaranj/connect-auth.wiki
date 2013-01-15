@@ -17,7 +17,7 @@ app.configure(function () {
 });
 
 // Method to handle a sign-in with a specified method type, and a url to go back to ...
-app.get('/signin', function (req,res) {
+app.get('/signin', function (req, res) {
   req.authenticate([req.param('method')], function (error, authenticated) { 
     if (authenticated ) {
       res.end("<html><h1>Hello Facebook user:" + JSON.stringify( req.getAuthDetails() ) + ".</h1></html>");
@@ -31,7 +31,7 @@ app.get('/signin', function (req,res) {
 // Route for some arbirtrary page, that contains a sign-in link
 app.get('/somepage', function (req, res) {
   var signInLink = "/signin?method=facebook&redirectUrl=" + escape(req.url);
-  if( req.isAuthenticated() ) {
+  if (req.isAuthenticated()) {
     res.end('<html><body><h1>Signed in with Facebook</h1></body></html>');
   }
   else {
