@@ -1,5 +1,5 @@
 Welcome to the connect-auth wiki!
 "Creating a Custom Form Based Strategy":http://wiki.github.com/ciaranj/connect-auth/creating-a-form-based-strategy
-"Express Facebook example (with additional cunning sign in page redirect logic)":http://github.com/ciaranj/connect-auth/wiki/Express---Facebook-example-(with-additional-cunning-sign-in-page-redirect-logic)
+"Express Facebook example (with additional cunning sign in page redirect logic)":https://github.com/ciaranj/connect-auth/wiki/Express-Facebook-example-(with-additional-cunning-sign-in-page-redirect-logic)
 "Express Twitter example":http://github.com/ciaranj/connect-auth/wiki/Express---Twitter-example
 "Using connect-auth to provide fully-fledged Auth Middleware (facebook example)":http://github.com/ciaranj/connect-auth/wiki/Example-Basic-Middleware-Implementation-(Facebook)
